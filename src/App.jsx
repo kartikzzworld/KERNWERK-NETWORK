@@ -153,7 +153,7 @@ export default function App() {
     const [profileResult, requestResult, ownResult, blockResult, photoResult] =
       await Promise.all([
         supabase.from("public_profiles")
-          .select("id, username, display_name")
+          .select("id, username, display_name, avatar_path")
           .neq("id", userId)
           .limit(200),
 
@@ -183,9 +183,7 @@ export default function App() {
     const blockedIds = (blockResult.data || []).map(b => b.blocked_id);
     setBlockedUsers(blockedIds);
 
-    const allProfiles = (profileResult.data || []).filter(
-      p => !blockedIds.includes(p.id)
-    );
+    const allProfiles = await Promise.all((profileResult.data || []).filter(p => !blockedIds.includes(p.id)).map(async p => ({ ...p, avatarUrl: await getSignedImage(p.avatar_path) })));
     setProfiles(allProfiles);
 
     const own = ownResult.data;
@@ -761,7 +759,7 @@ export default function App() {
                 const alreadySent = requestedIds.includes(profile.id);
                 return <div className="person-card" key={profile.id}>
                   <button className="profile-open" onClick={() => openProfile(profile)}>
-                    <div className="person-avatar">{(profile.display_name || profile.username || "?").charAt(0).toUpperCase()}</div>
+                    <div className="person-avatar">{profile.avatarUrl ? <img src={profile.avatarUrl} alt="" /> : (profile.display_name || profile.username || "?").charAt(0).toUpperCase()}</div>
                     <h3>{profile.display_name || profile.username}</h3><p>@{profile.username}</p>
                   </button>
                   <button className={alreadySent ? "outline-btn disabled-btn" : "primary-btn"} disabled={alreadySent} onClick={() => sendFriendRequest(profile.id)}>
@@ -781,7 +779,7 @@ export default function App() {
               <div className="request-list">{requests.map(request => {
                 const sender = profiles.find(p => p.id === request.sender_id);
                 return <div className="request-card" key={request.id}>
-                  <div className="person-avatar">{(sender?.display_name || sender?.username || "?").charAt(0).toUpperCase()}</div>
+                  <div className="person-avatar">{sender?.avatarUrl ? <img src={sender.avatarUrl} alt="" /> : (sender?.display_name || sender?.username || "?").charAt(0).toUpperCase()}</div>
                   <div className="request-info"><strong>{sender?.display_name || "KERNWERK member"}</strong><span>@{sender?.username || "member"} wants to connect</span></div>
                   <button className="accept-btn" onClick={() => respondToRequest(request.id, "accepted")}><Check size={17} /> Accept</button>
                   <button className="reject-btn" onClick={() => respondToRequest(request.id, "rejected")}><X size={17} /></button>
@@ -795,7 +793,7 @@ export default function App() {
             <div className="section-heading"><div><span className="eyebrow">YOUR PEOPLE</span><h2>Friends</h2></div></div>
             {friends.length === 0 ? <div className="empty-state"><Users size={32} /><h3>Your circle starts here</h3><p>Discover people and send a friend request.</p><button className="primary-btn" onClick={() => setPage("discover")}>Discover people</button></div> :
               <div className="people-grid">{friends.map(friend => <div className="person-card" key={friend.id}>
-                <button className="profile-open" onClick={() => openProfile(friend)}><div className="person-avatar">{(friend.display_name || friend.username).charAt(0).toUpperCase()}</div><h3>{friend.display_name || friend.username}</h3><p>@{friend.username}</p></button>
+                <button className="profile-open" onClick={() => openProfile(friend)}><div className="person-avatar">{friend.avatarUrl ? <img src={friend.avatarUrl} alt="" /> : (friend.display_name || friend.username).charAt(0).toUpperCase()}</div><h3>{friend.display_name || friend.username}</h3><p>@{friend.username}</p></button>
                 <button className="primary-btn" onClick={() => { setActiveFriend(friend); setPage("chat"); }}><MessageCircle size={16} /> Message</button>
                 <button className="outline-btn" onClick={() => removeFriend(friend)}><Trash2 size={15} /> Remove friend</button>
                 <button className="danger-btn" onClick={() => blockUser(friend)}><ShieldBan size={15} /> Block</button>
@@ -810,12 +808,12 @@ export default function App() {
               <div className="chat-contacts">
                 <div className="chat-list-title">MESSAGES <span>{friends.length}</span></div>
                 {friends.length === 0 ? <div className="chat-empty">Add friends to start chatting.</div> : friends.map(friend => <button key={friend.id} className={activeFriend?.id === friend.id ? "chat-contact active" : "chat-contact"} onClick={() => setActiveFriend(friend)}>
-                  <div className="person-avatar small">{(friend.display_name || friend.username).charAt(0).toUpperCase()}</div><div><strong>{friend.display_name || friend.username}</strong><span>@{friend.username}</span></div>
+                  <div className="person-avatar small">{friend.avatarUrl ? <img src={friend.avatarUrl} alt="" /> : (friend.display_name || friend.username).charAt(0).toUpperCase()}</div><div><strong>{friend.display_name || friend.username}</strong><span>@{friend.username}</span></div>
                 </button>)}
               </div>
               <div className="chat-conversation">
                 {activeFriend ? <>
-                  <div className="conversation-header"><button className="mobile-back" onClick={() => setActiveFriend(null)}><ArrowLeft /></button><div className="person-avatar small">{(activeFriend.display_name || activeFriend.username).charAt(0).toUpperCase()}</div><div><strong>{activeFriend.display_name || activeFriend.username}</strong><span>@{activeFriend.username}</span></div></div>
+                  <div className="conversation-header"><button className="mobile-back" onClick={() => setActiveFriend(null)}><ArrowLeft /></button><div className="person-avatar small">{activeFriend.avatarUrl ? <img src={activeFriend.avatarUrl} alt="" /> : (activeFriend.display_name || activeFriend.username).charAt(0).toUpperCase()}</div><div><strong>{activeFriend.display_name || activeFriend.username}</strong><span>@{activeFriend.username}</span></div></div>
                   <div className="message-list">{messages.map(message => <div key={message.id} className={message.sender_id === session.user.id ? "message-row own" : "message-row"}><div className="message-bubble">{message.content}</div></div>)}{messages.length === 0 && <div className="empty-chat">Say hello and start the conversation! ✨</div>}</div>
                   <form className="message-form" onSubmit={sendMessage}><input value={messageText} onChange={e => setMessageText(e.target.value)} placeholder="Write a message..." /><button type="submit" disabled={!messageText.trim()}><Send size={19} /></button></form>
                 </> : <div className="empty-chat"><MessageCircle size={42} /><h3>Select a conversation</h3><p>Choose a friend to start chatting.</p></div>}
