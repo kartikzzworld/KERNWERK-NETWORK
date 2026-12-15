@@ -1,4 +1,4 @@
-
+﻿
 import { useCallback, useEffect, useState } from "react";
 import {
   Home, Compass, Users, UserPlus, MessageCircle, Settings,
@@ -7,7 +7,6 @@ import {
   Trash2, Eye, Clock, KeyRound, UserRound
 } from "lucide-react";
 import { supabase } from "./supabase";
-import "./style.css";
 
 const NAV = [
   { id: "home", label: "Home", icon: Home },
@@ -28,6 +27,18 @@ export default function App() {
   const [authMode, setAuthMode] = useState("login");
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [page, setPage] = useState("home");
+  const [theme, setTheme] = useState(() => {
+    const saved = window.localStorage.getItem("kernwerk-theme");
+    return ["dark", "light", "warm"].includes(saved) ? saved : "dark";
+  });
+  const [accentColor, setAccentColor] = useState(() =>
+    window.localStorage.getItem("kernwerk-accent") || "#a855f7"
+  );
+
+  useEffect(() => {
+    window.localStorage.setItem("kernwerk-theme", theme);
+    window.localStorage.setItem("kernwerk-accent", accentColor);
+  }, [theme, accentColor]);
 
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -258,7 +269,7 @@ export default function App() {
         const cleanUsername = username.trim().toLowerCase();
 
         if (!USERNAME_REGEX.test(cleanUsername)) {
-          throw new Error("Username must be 3–24 characters. Use letters, numbers, dots, _ or -.");
+          throw new Error("Username must be 3â€“24 characters. Use letters, numbers, dots, _ or -.");
         }
 
         const { data: existing, error: checkError } = await supabase
@@ -582,7 +593,7 @@ export default function App() {
   if (loading) {
     return (
       <div className="loading-screen">
-        <div className="loader-stars"><span>✦</span><span>✧</span><span>♡</span><span>✦</span></div>
+        <div className="loader-stars"><span>âœ¦</span><span>âœ§</span><span>â™¡</span><span>âœ¦</span></div>
         <div className="animated-logo">
           <div className="logo-ring ring-one" />
           <div className="logo-ring ring-two" />
@@ -600,10 +611,10 @@ export default function App() {
   if (!session || recoveryMode) {
     return (
       <div className="auth-screen">
-        <div className="doodle doodle-one">✦</div>
-        <div className="doodle doodle-two">♡</div>
-        <div className="doodle doodle-three">✧</div>
-        <div className="doodle doodle-four">⚡</div>
+        <div className="doodle doodle-one">âœ¦</div>
+        <div className="doodle doodle-two">â™¡</div>
+        <div className="doodle doodle-three">âœ§</div>
+        <div className="doodle doodle-four">âš¡</div>
 
         <div className="auth-brand">
           <div className="brand-icon"><Sparkles /></div>
@@ -656,7 +667,7 @@ export default function App() {
                 {authMode === "signup" && <>
                   <label>Username</label>
                   <div className="input-wrap"><User /><input value={username} onChange={e => setUsername(e.target.value)} placeholder="kartik.07" required /></div>
-                  <small className="field-hint">3–24 characters · letters, numbers, dots, _ and -</small>
+                  <small className="field-hint">3â€“24 characters Â· letters, numbers, dots, _ and -</small>
                   <label>Display name</label>
                   <div className="input-wrap"><Sparkles /><input value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Your display name" /></div>
                 </>}
@@ -673,7 +684,7 @@ export default function App() {
           )}
         </div>
 
-        <p className="auth-footer">© 2026 KERNWERK NETWORK · Presented by Kartik</p>
+        <p className="auth-footer">Â© 2026 KERNWERK NETWORK Â· Presented by Kartik</p>
         {toast && <div className="toast">{toast}</div>}
       </div>
     );
@@ -685,9 +696,16 @@ export default function App() {
   const profileAvatar = isOwnProfile ? avatarUrl : "";
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell theme-${theme}`} style={{ "--user-accent": accentColor }}>
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
+      <div className="doodle-layer" aria-hidden="true">
+        <span className="doodle-star">✦</span>
+        <span className="doodle-smile">☻</span>
+        <span className="doodle-cloud">☁</span>
+        <span className="doodle-spark">✧</span>
+        <span className="doodle-heart">♡</span>
+      </div>
 
       <aside className="sidebar">
         <div className="sidebar-brand">
@@ -729,12 +747,12 @@ export default function App() {
         {page === "home" && (
           <section className="page-section">
             <div className="welcome-hero">
-              <div className="hero-doodle">✦</div>
+              <div className="hero-doodle">âœ¦</div>
               <span className="hero-tag"><Sparkles size={14} /> WELCOME TO YOUR SPACE</span>
               <h2>Make connections.<br /><span>Make memories.</span></h2>
               <p>Your community is waiting. Discover people, connect with friends and start conversations.</p>
               <button className="hero-btn" onClick={() => setPage("discover")}>Explore network <Compass size={17} /></button>
-              <div className="hero-decoration">✧</div>
+              <div className="hero-decoration">âœ§</div>
             </div>
             <div className="stats-grid">
               <div className="stat-card"><Users /><strong>{friends.length}</strong><span>Your friends</span></div>
@@ -814,7 +832,7 @@ export default function App() {
               <div className="chat-conversation">
                 {activeFriend ? <>
                   <div className="conversation-header"><button className="mobile-back" onClick={() => setActiveFriend(null)}><ArrowLeft /></button><div className="person-avatar small">{activeFriend.avatarUrl ? <img src={activeFriend.avatarUrl} alt="" /> : (activeFriend.display_name || activeFriend.username).charAt(0).toUpperCase()}</div><div><strong>{activeFriend.display_name || activeFriend.username}</strong><span>@{activeFriend.username}</span></div></div>
-                  <div className="message-list">{messages.map(message => <div key={message.id} className={message.sender_id === session.user.id ? "message-row own" : "message-row"}><div className="message-bubble">{message.content}</div></div>)}{messages.length === 0 && <div className="empty-chat">Say hello and start the conversation! ✨</div>}</div>
+                  <div className="message-list">{messages.map(message => <div key={message.id} className={message.sender_id === session.user.id ? "message-row own" : "message-row"}><div className="message-bubble">{message.content}</div></div>)}{messages.length === 0 && <div className="empty-chat">Say hello and start the conversation! âœ¨</div>}</div>
                   <form className="message-form" onSubmit={sendMessage}><input value={messageText} onChange={e => setMessageText(e.target.value)} placeholder="Write a message..." /><button type="submit" disabled={!messageText.trim()}><Send size={19} /></button></form>
                 </> : <div className="empty-chat"><MessageCircle size={42} /><h3>Select a conversation</h3><p>Choose a friend to start chatting.</p></div>}
               </div>
@@ -858,6 +876,25 @@ export default function App() {
             <div className="section-heading"><div><span className="eyebrow">YOUR ACCOUNT</span><h2>Settings</h2></div></div>
 
             <div className="settings-card">
+              <div className="theme-settings">
+                <div className="settings-heading">
+                  <div className="person-avatar"><Sparkles /></div>
+                  <div><h3>Appearance & themes</h3><p>Make your KERNWERK space yours.</p></div>
+                </div>
+                <label htmlFor="kernwerk-theme">Choose your theme</label>
+                <select id="kernwerk-theme" value={theme} onChange={e => setTheme(e.target.value)}>
+                  <option value="dark">🌙 Dark theme</option>
+                  <option value="light">☀️ Light theme</option>
+                  <option value="warm">🍑 Warm theme</option>
+                </select>
+                <label htmlFor="kernwerk-accent">Customize accent color</label>
+                <div className="accent-picker">
+                  <input id="kernwerk-accent" type="color" value={accentColor} onChange={e => setAccentColor(e.target.value)} />
+                  <span>{accentColor.toUpperCase()}</span>
+                </div>
+                <p className="theme-note">Your appearance preferences are saved automatically.</p>
+              </div>
+              <div className="settings-divider" />
               <div className="settings-heading"><div className="person-avatar"><User /></div><div><h3>Profile information</h3><p>Update your display name.</p></div></div>
               <form onSubmit={saveProfile}>
                 <label>Display name</label>
@@ -906,3 +943,4 @@ export default function App() {
     </div>
   );
 }
+
