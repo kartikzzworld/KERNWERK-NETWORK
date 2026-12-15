@@ -593,7 +593,6 @@ export default function App() {
   if (loading) {
     return (
       <div className="loading-screen">
-        <div className="loader-stars"><span>âœ¦</span><span>âœ§</span><span>â™¡</span><span>âœ¦</span></div>
         <div className="animated-logo">
           <div className="logo-ring ring-one" />
           <div className="logo-ring ring-two" />
@@ -943,4 +942,5 @@ export default function App() {
     </div>
   );
 }
+
 
