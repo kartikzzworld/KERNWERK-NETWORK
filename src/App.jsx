@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Home, Compass, Users, UserPlus, MessageCircle, Settings,
-  LogOut, Search, Send, ArrowLeft, Lock, Mail, User,
+  LogOut, Search, Send, ArrowLeft, Lock, Mail, User, Sun, Moon,
   Sparkles, Check, X, RefreshCw, Camera, ImagePlus, ShieldBan,
   Trash2, Eye, Clock, KeyRound, UserRound, Pencil, Reply
 } from "lucide-react";
@@ -32,7 +32,7 @@ export default function App() {
 
   const [theme, setTheme] = useState(() => {
     const saved = window.localStorage.getItem("kernwerk-theme");
-    return ["dark", "light", "warm"].includes(saved) ? saved : "dark";
+    return ["dark", "light", "warm"].includes(saved) ? saved : "light";
   });
 
   const [accentColor, setAccentColor] = useState(() =>
@@ -1754,18 +1754,6 @@ export default function App() {
                                     <Reply size={14} />
                                   </button>
 
-                                  {isOwn && !message.imagePath && (
-                                    <button
-                                      type="button"
-                                      className="message-action-btn"
-                                      title="Edit message"
-                                      onClick={() =>
-                                        startEditingMessage(message)
-                                      }
-                                    >
-                                      <Pencil size={14} />
-                                    </button>
-                                  )}
 
                                   {isOwn && (
                                     <button
@@ -2212,5 +2200,8 @@ export default function App() {
     </div>
   );
 }
+
+
+
 
 

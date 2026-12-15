@@ -2043,3 +2043,182 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* KERNWERK PREMIUM GLOW + THEME TOGGLE */
+.theme-toggle-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--accent);
+  background: var(--panel);
+  transition: .25s ease;
+}
+.theme-toggle-btn:hover {
+  transform: translateY(-2px) rotate(-8deg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent),
+              0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.nav-item, .mobile-nav-item, .primary-btn, .hero-btn,
+.quick-card, .outline-btn, .refresh-btn {
+  transition: color .22s ease, background .22s ease,
+              box-shadow .22s ease, transform .22s ease;
+}
+.nav-item.active {
+  box-shadow: inset 3px 0 var(--accent),
+              0 0 20px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.nav-item:hover, .mobile-nav-item.active {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 28%, transparent));
+}
+.primary-btn:hover, .hero-btn:hover, .accept-btn:hover {
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 38%, transparent);
+}
+.quick-card:hover, .stat-card:hover {
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* Complete dark palette for the theme switch */
+.app-shell.theme-dark {
+  --bg: #111321;
+  --panel: #1b1e30;
+  --surface: #22263a;
+  --border: #30354c;
+  --muted: #a0a6bd;
+  --text: #edf0ff;
+  background: var(--bg);
+  color: var(--text);
+}
+.theme-dark .sidebar,
+.theme-dark .topbar,
+.theme-dark .settings-card,
+.theme-dark .theme-settings,
+.theme-dark .profile-card,
+.theme-dark .chat-layout,
+.theme-dark .chat-conversation,
+.theme-dark .conversation-header,
+.theme-dark .message-form {
+  background: var(--panel);
+  color: var(--text);
+}
+.theme-dark .topbar h1,
+.theme-dark .section-heading h2,
+.theme-dark .settings-card h3,
+.theme-dark .profile-main h2,
+.theme-dark .sidebar-brand strong,
+.theme-dark .mini-profile-info strong,
+.theme-dark .conversation-header strong {
+  color: var(--text);
+}
+.theme-dark .nav-item { color: #b5bad0; }
+.theme-dark .nav-item.active,
+.theme-dark .nav-item:hover {
+  color: #c5b5ff;
+  background: #7657e82b;
+}
+.theme-dark input,
+.theme-dark select,
+.theme-dark textarea,
+.theme-dark .input-wrap,
+.theme-dark .search-box,
+.theme-dark .chat-contacts,
+.theme-dark .message-list {
+  background: #151829;
+  color: var(--text);
+  border-color: var(--border);
+}
+.theme-dark .chat-contact { color: var(--text); }
+.theme-dark .chat-contact.active,
+.theme-dark .chat-contact:hover { background: #7657e82b; }
+.theme-dark .stat-card,
+.theme-dark .quick-card,
+.theme-dark .person-card,
+.theme-dark .request-card {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--border);
+}
+.theme-dark .stat-card strong,
+.theme-dark .person-card h3 { color: var(--text); }
+.theme-dark .welcome-hero {
+  background: linear-gradient(120deg, #24213e, #29243d 60%, #352438);
+  border-color: #514477;
+}
+.theme-dark .welcome-hero h2 { color: #f5f2ff; }
+.theme-dark .welcome-hero p { color: #c0bfd2; }
+.theme-dark .message-bubble {
+  background: #30344b;
+  color: #f0f1ff;
+}
+.theme-dark .message-row.own .message-bubble {
+  background: linear-gradient(120deg, #7657e8, #9278ed);
+  color: white;
+}
+.theme-dark .mobile-nav {
+  background: rgba(27,30,48,.96);
+  border-color: var(--border);
+}
+.theme-dark .mobile-nav-item { color: #a0a6bd; }
+.theme-dark .mobile-nav-item.active { color: #c5b5ff; }
+.theme-dark .logout-btn,
+.theme-dark .refresh-btn,
+.theme-dark .chat-reply-preview button {
+  background: #22263a;
+  color: #e5e7f5;
+  border-color: var(--border);
+}
+.theme-dark .theme-settings { background: #202338; }
+.theme-dark .settings-divider { background: var(--border); }
+.theme-dark .profile-cover {
+  background: linear-gradient(110deg, #37305a, #3b304b, #493143);
+}
+.theme-dark .large-avatar { border-color: var(--panel); }
+.theme-dark .toast {
+  background: #22263a;
+  color: white;
+  border-color: var(--border);
+}
+
+/* ===== KERNWERK GLOBAL ICON GLOW ===== */
+
+svg.lucide {
+  color: inherit;
+  filter:
+    drop-shadow(0 0 3px currentColor)
+    drop-shadow(0 0 6px currentColor);
+  transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+/* Strong glow on hover */
+button:hover svg.lucide,
+a:hover svg.lucide,
+.nav-item:hover svg.lucide,
+.theme-toggle-btn:hover svg.lucide {
+  filter:
+    drop-shadow(0 0 4px currentColor)
+    drop-shadow(0 0 9px currentColor)
+    drop-shadow(0 0 15px currentColor);
+  transform: scale(1.12);
+}
+
+/* Active navigation icon */
+.nav-item.active svg.lucide {
+  filter:
+    drop-shadow(0 0 5px currentColor)
+    drop-shadow(0 0 11px currentColor);
+}
+
+/* Icon glow in dark theme */
+.theme-dark svg.lucide {
+  filter:
+    drop-shadow(0 0 4px currentColor)
+    drop-shadow(0 0 8px currentColor);
+}
+
+/* Interactive icon buttons */
+button svg.lucide {
+  transition: all 0.25s ease;
+}
+
