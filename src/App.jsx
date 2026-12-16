@@ -68,6 +68,7 @@ export default function App() {
   const [blockedUsers, setBlockedUsers] = useState([]);
 
   const [search, setSearch] = useState("");
+  const [chatSearch, setChatSearch] = useState("");
   const [messageText, setMessageText] = useState("");
   const [replyingTo, setReplyingTo] = useState(null);
   const [editingMessageId, setEditingMessageId] = useState(null);
@@ -952,6 +953,12 @@ export default function App() {
       .includes(search.toLowerCase())
   );
 
+  const filteredFriends = friends.filter(friend =>
+    `${friend.display_name || ""} ${friend.username || ""}`
+      .toLowerCase()
+      .includes(chatSearch.trim().toLowerCase())
+  );
+
   const requestedIds = sentRequests.map(r => r.receiver_id);
   const friendIds = friends.map(f => f.id);
   const currentProfile = myProfile || {};
@@ -1271,8 +1278,6 @@ export default function App() {
           </div>
 
           <div className="topbar-actions">
-            <span className="online-dot" />
-            <span>You're online</span>
             <button className="refresh-btn" onClick={loadAppData}>
               <RefreshCw size={18} />
             </button>
@@ -1584,18 +1589,31 @@ export default function App() {
               </div>
             </div>
 
-            <div className="chat-layout">
+            <div className={`chat-layout ${activeFriend ? "mobile-chat-conversation" : "mobile-chat-contacts"}`}>
               <div className="chat-contacts">
                 <div className="chat-list-title">
                   MESSAGES <span>{friends.length}</span>
+                </div>
+
+                <div className="chat-search-box">
+                  <Search size={17} />
+                  <input
+                    type="search"
+                    value={chatSearch}
+                    onChange={e => setChatSearch(e.target.value)}
+                    placeholder="Search friends by name or username..."
+                    aria-label="Search chat contacts"
+                  />
                 </div>
 
                 {friends.length === 0 ? (
                   <div className="chat-empty">
                     Add friends to start chatting.
                   </div>
+                ) : filteredFriends.length === 0 ? (
+                  <div className="chat-empty">No friends match your search.</div>
                 ) : (
-                  friends.map(friend => (
+                  filteredFriends.map(friend => (
                     <button
                       key={friend.id}
                       className={
@@ -1635,7 +1653,11 @@ export default function App() {
                     <div className="conversation-header">
                       <button
                         className="mobile-back"
-                        onClick={() => setActiveFriend(null)}
+                        onClick={() => {
+                          setActiveFriend(null);
+                          setReplyingTo(null);
+                          cancelEditingMessage();
+                        }}
                       >
                         <ArrowLeft />
                       </button>
@@ -1754,6 +1776,17 @@ export default function App() {
                                     <Reply size={14} />
                                   </button>
 
+
+                                  {isOwn && !message.imagePath && (
+                                    <button
+                                      type="button"
+                                      className="message-action-btn"
+                                      title="Edit message"
+                                      onClick={() => startEditingMessage(message)}
+                                    >
+                                      <Pencil size={14} />
+                                    </button>
+                                  )}
 
                                   {isOwn && (
                                     <button
