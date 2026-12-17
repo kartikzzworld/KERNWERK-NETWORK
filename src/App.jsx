@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Home, Compass, Users, UserPlus, MessageCircle, Settings,
   LogOut, Search, Send, ArrowLeft, Lock, Mail, User, Sun, Moon,
-  Sparkles, Check, X, RefreshCw, Camera, ImagePlus, ShieldBan,
+  Sparkles, Check, X, RefreshCw, Camera, ImagePlus, ShieldBan, Info,
   Trash2, Eye, Clock, KeyRound, UserRound, Pencil, Reply
 } from "lucide-react";
 import { supabase } from "./supabase";
@@ -15,7 +15,8 @@ const NAV = [
   { id: "friends", label: "Friends", icon: Users },
   { id: "chat", label: "Chat", icon: MessageCircle },
   { id: "profile", label: "My Profile", icon: UserRound },
-  { id: "settings", label: "Settings", icon: Settings }
+  { id: "settings", label: "Settings", icon: Settings },
+  { id: "about", label: "About KERNWERK", icon: Info }
 ];
 
 const BUCKET = "profile-photos";
@@ -973,7 +974,7 @@ export default function App() {
         </div>
         <h1 className="loader-title">KERNWERK <span>NETWORK</span></h1>
         <div className="loader-divider" />
-        <p className="presented-text">Presented by Kartik</p>
+          <p className="presented-text">Your World. Your People. Your Universe.</p>
         <div className="loading-line"><span /></div>
         <p className="loader-caption">CONNECTING YOUR WORLD...</p>
       </div>
@@ -990,8 +991,8 @@ export default function App() {
 
         <div className="auth-brand">
           <div className="brand-icon"><Sparkles /></div>
-          <h1>KERNWERK <span>NETWORK</span></h1>
-          <p>Your people. Your space. Your network.</p>
+          <h1>KERNWERK</h1>
+          <p>Your World. Your People. Your Universe.</p>
         </div>
 
         <div className="auth-card">
@@ -1283,6 +1284,85 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {page === "about" && (
+          <section className="page-section about-page" aria-labelledby="about-title">
+            <div className="about-hero">
+              <span className="eyebrow">A MORE PERSONAL DIGITAL WORLD</span>
+              <h2 id="about-title">Your World. Your People.<br /><span>Your Universe.</span></h2>
+              <p className="about-supporting">Not another social network. A universe built around your connections.</p>
+              <div className="about-orbit" aria-hidden="true"><span /><span /><span /></div>
+            </div>
+
+            <div className="about-intro-grid">
+              <article className="about-card about-lead-card">
+                <span className="about-card-kicker">01 / THE IDEA</span>
+                <h3>What is KERNWERK?</h3>
+                <p>KERNWERK is a personal space to find your people, stay close, and share the moments and ideas that make your world yours.</p>
+              </article>
+              <article className="about-card">
+                <span className="about-card-kicker">02 / THE REASON</span>
+                <h3>Why KERNWERK exists</h3>
+                <p>Digital life can feel crowded and distant. KERNWERK exists to make room for more intentional connections and a community that feels personal.</p>
+              </article>
+            </div>
+
+            <div className="about-section-heading">
+              <span className="eyebrow">WHAT WE BELIEVE</span>
+              <h3>A universe shaped around people.</h3>
+            </div>
+            <div className="about-principles">
+              <article className="about-card about-principle-card">
+                <span className="about-index">A</span>
+                <h3>Vision</h3>
+                <p>A digital world where people feel connected, welcome, and free to be themselves.</p>
+              </article>
+              <article className="about-card about-principle-card">
+                <span className="about-index">B</span>
+                <h3>Mission</h3>
+                <p>Build thoughtful tools that help people discover one another and nurture meaningful relationships.</p>
+              </article>
+              <article className="about-card about-principle-card">
+                <span className="about-index">C</span>
+                <h3>Privacy & trust</h3>
+                <p>Trust should be part of the experience. We aim to give people clarity and control as they connect and share.</p>
+              </article>
+              <article className="about-card about-principle-card">
+                <span className="about-index">D</span>
+                <h3>Meaningful connections</h3>
+                <p>Make space for genuine conversations and the people who matter to you.</p>
+              </article>
+              <article className="about-card about-principle-card">
+                <span className="about-index">E</span>
+                <h3>Personal expression</h3>
+                <p>Your profile, photos, and chosen appearance make this space feel like your own.</p>
+              </article>
+            </div>
+
+            <div className="about-pillars">
+              <div>
+                <span className="eyebrow">THE KERNWERK FRAMEWORK</span>
+                <h3>Product pillars</h3>
+                <p>Every part of KERNWERK starts with people and the connections they choose to build.</p>
+              </div>
+              <ul>
+                <li><span>01</span> People first</li>
+                <li><span>02</span> Intentional connection</li>
+                <li><span>03</span> Trust and control</li>
+                <li><span>04</span> Personal expression</li>
+              </ul>
+            </div>
+
+            <div className="about-creator">
+              <span className="about-creator-mark" aria-hidden="true">K</span>
+              <div>
+                <span className="eyebrow">THE PERSON BEHIND THE IDEA</span>
+                <p>Designed &amp; Developed by Kartik</p>
+                <span className="about-creator-caption">Creator of KERNWERK</span>
+              </div>
+            </div>
+          </section>
+        )}
 
         {page === "home" && (
           <section className="page-section">
@@ -2034,6 +2114,12 @@ export default function App() {
             </div>
 
             <div className="settings-card">
+              <button className="about-settings-link" onClick={() => setPage("about")}>
+                <Info size={19} />
+                <span><strong>About KERNWERK</strong><small>Our vision, values, and product pillars</small></span>
+                <ArrowLeft size={17} className="about-settings-arrow" />
+              </button>
+              <div className="settings-divider" />
               <div className="theme-settings">
                 <div className="settings-heading">
                   <div className="person-avatar">
@@ -2205,7 +2291,7 @@ export default function App() {
       </main>
 
       <nav className="mobile-nav">
-        {NAV.map(item => {
+        {NAV.filter(item => item.id !== "about").map(item => {
           const Icon = item.icon;
 
           return (
